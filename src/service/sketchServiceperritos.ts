@@ -4,6 +4,7 @@ export interface Perrito {
   imageUrl: string;
 }
 
+// Define la estructura del response de razas
 export interface RazaResponse {
   [key: string]: string[];
 }
@@ -14,27 +15,32 @@ const API_URL = "https://dog.ceo/api";
 // Obtener todas las razas
 export const fetchRazas = async (): Promise<string[]> => {
   try {
+    //Hace la peticion a la API
     const response = await axios.get(`${API_URL}/breeds/list/all`);
+    //Extrae las razas del response
     const razas = response.data.message as RazaResponse;
 
     // Convertir a un array simple de strings (raza-subraza)
     //crea un array vacio
     const listaRazas: string[] = [];
     //recorre el objeto razas
+    //Explica el procedimiento de manejo de subrazas
+    // Si una raza tiene subrazas, las combina con un guion (e.g., "bulldog-french")
+    // Si no tiene subrazas, simplemente añade la raza (e.g., "beagle")
     Object.keys(razas).forEach((raza) => {
-        //si la raza tiene subrazas las agrega al array con el formato raza-subraza
       if (razas[raza].length > 0) {
         razas[raza].forEach((subraza) => {
           listaRazas.push(`${raza}-${subraza}`);
         });
-        //si no tiene subrazas solo agrega la raza
       } else {
         listaRazas.push(raza);
       }
-    }); 
-
+    });
+    //linea para ordenar las razas alfabeticamente
     return listaRazas.sort();
+    //retorna el array de razas
   } catch (error) {
+    //comenta el error en la consola
     console.error("Error al obtener las razas:", error);
     return [];
   }
@@ -52,6 +58,7 @@ export const fetchPerritoPorRaza = async (
     //Hace la peticion a la API
     const response = await axios.get(url);
     return { imageUrl: response.data.message };
+    //retorna la imagen del perrito
   } catch (error) {
     console.error("Error al obtener perrito por raza:", error);
     return null;
