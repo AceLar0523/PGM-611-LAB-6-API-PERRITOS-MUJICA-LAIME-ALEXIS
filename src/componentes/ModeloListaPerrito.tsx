@@ -1,15 +1,22 @@
 import React, { useState, useEffect } from "react";
+// Servicios
 import { fetchRazas, fetchPerritoPorRaza, Perrito } from "../service/sketchServiceperritos";
 
 const ModeloListaPerrito: React.FC = () => {
+    // Estados
     const [razas, setRazas] = useState<string[]>([]);
+    // Raza seleccionada
     const [razaSeleccionada, setRazaSeleccionada] = useState<string>("");
+    // Perrito generado
     const [perrito, setPerrito] = useState<Perrito | null>(null);
 
     // Cargar razas al inicio
     useEffect(() => {
+        //funcion asincrona para cargar las razas
         const cargarRazas = async () => {
+            //llama a la funcion fetchRazas del servicio
             const lista = await fetchRazas();
+            // busca la raza seleccionada
             setRazas(lista);
             if (lista.length > 0) setRazaSeleccionada(lista[0]);
         };
@@ -18,12 +25,15 @@ const ModeloListaPerrito: React.FC = () => {
 
     // Generar perrito de la raza seleccionada
     const generarPerrito = async () => {
+        //si no hay raza seleccionada no hace nada
         if (!razaSeleccionada) return;
+        //llama a la funcion fetchPerritoPorRaza del servicio
         const nuevoPerrito = await fetchPerritoPorRaza(razaSeleccionada);
         setPerrito(nuevoPerrito);
     };
 
     return (
+        // contenedor de estilos
         <div style={{ textAlign: "center", marginTop: "20px" }}>
             <h2>Generador de Perritos por Raza</h2>
             <select

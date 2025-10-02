@@ -18,16 +18,20 @@ export const fetchRazas = async (): Promise<string[]> => {
     const razas = response.data.message as RazaResponse;
 
     // Convertir a un array simple de strings (raza-subraza)
+    //crea un array vacio
     const listaRazas: string[] = [];
+    //recorre el objeto razas
     Object.keys(razas).forEach((raza) => {
+        //si la raza tiene subrazas las agrega al array con el formato raza-subraza
       if (razas[raza].length > 0) {
         razas[raza].forEach((subraza) => {
           listaRazas.push(`${raza}-${subraza}`);
         });
+        //si no tiene subrazas solo agrega la raza
       } else {
         listaRazas.push(raza);
       }
-    });
+    }); 
 
     return listaRazas.sort();
   } catch (error) {
@@ -41,10 +45,11 @@ export const fetchPerritoPorRaza = async (
   raza: string
 ): Promise<Perrito | null> => {
   try {
+    //Logica para manejar razas con subrazas
     const url = raza.includes("-")
       ? `${API_URL}/breed/${raza.replace("-", "/")}/images/random`
       : `${API_URL}/breed/${raza}/images/random`;
-
+    //Hace la peticion a la API
     const response = await axios.get(url);
     return { imageUrl: response.data.message };
   } catch (error) {
